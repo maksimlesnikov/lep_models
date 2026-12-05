@@ -47,3 +47,36 @@ gz sim -r world.sdf
 Нумерация изоляторов
 Смотрим на лицевую сторону (синяя табличка): 1 - верхний правый, 2 - верхний левый, 3 - нижний левый, 4 - нижний правый.
 Провода соединяют нижние концы изоляторов с одинаковыми номерами соседних опор: 1-1, 2-2, 3-3, 4-4.
+
+## Симулятор Клевера (образ clover-devel v1.4, VMware)
+
+```bash
+cd ~
+git clone https://github.com/maksimlesnikov/lep_models.git
+cd lep_models
+bash sim/setup.sh
+```
+
+`setup.sh` создаёт карту ArUco 14 x 14 м, добавляет фронтальную камеру (/front_camera/image_raw, TF front_camera_optical),
+включает навигацию по карте и генерирует случайный мир (`bash sim/setup.sh --seed 42` повторяет мир).
+
+Терминал 1:
+
+```bash
+roslaunch clover_simulation simulator.launch
+```
+
+Терминал 2 (веб-панель, кнопка «Старт» запускает sim/mission.py), открыть http://localhost:8000:
+
+```bash
+python3 ~/lep_models/sim/web.py
+```
+
+Терминал 3:
+
+```bash
+rostopic echo /insulators
+```
+
+Тип сообщения /insulators: std_msgs/String с JSON (tower_id, x, y, number, color, state).
+

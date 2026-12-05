@@ -64,7 +64,7 @@ def random_positions(rng):
             continue
         if any(math.dist(p, START) < START_CLEAR for p in pts):
             continue
-        if min(math.dist(pts[0], pts[1]), math.dist(pts[1], pts[2])) < 1.5:
+        if min(math.dist(pts[0], pts[1]), math.dist(pts[1], pts[2])) < 2.0:
             continue
         return pts
     raise RuntimeError("не удалось разместить опоры: проверьте размеры карты")
@@ -166,23 +166,8 @@ def wire_visuals(name, a, b, slot):
     return [segment(f"{name}_s{k}", pts[k], pts[k + 1]) for k in range(SEGMENTS)]
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--seed", type=int, help="повторить конкретный мир")
-    args = ap.parse_args()
-    seed = args.seed if args.seed is not None else random.SystemRandom().randrange(10**6)
-    rng = random.Random(seed)
-    towers = tower_data(rng)
-    colors = random_colors(rng)
-    save_reference(towers, colors, seed)
-    save_wires(towers)
-
-    with open(os.path.join(HERE, "tower.sdf"), "w") as fh:
-        fh.write(make_tower("tower"))
-    for c in COLORS:
-        with open(os.path.join(HERE, f"insulator_{c}.sdf"), "w") as fh:
-            fh.write(make_insulator("insulator", c))
-
+def build_models(towers, colors):
+    """SDF-модели опор, изоляторов и пролётов."""
     models = []
     for i, t in enumerate(towers):
         models.append(inline_model(
@@ -201,6 +186,27 @@ def main():
             vis += wire_visuals(f"w{i+1}_{slot}", towers[i], towers[i + 1], slot)
         body = "\n      ".join(vis)
         models.append(f'<model name="span_{i+1}"><static>true</static><link name="link">\n      {body}\n    </link></model>')
+    return models
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, help="повторить конкретный мир")
+    args = ap.parse_args()
+    seed = args.seed if args.seed is not None else random.SystemRandom().randrange(10**6)
+    rng = random.Random(seed)
+    towers = tower_data(rng)
+    colors = random_colors(rng)
+    save_reference(towers, colors, seed)
+    save_wires(towers)
+
+    with open(os.path.join(HERE, "tower.sdf"), "w") as fh:
+        fh.write(make_tower("tower"))
+    for c in COLORS:
+        with open(os.path.join(HERE, f"insulator_{c}.sdf"), "w") as fh:
+            fh.write(make_insulator("insulator", c))
+
+    models = build_models(towers, colors)
 
     models_txt = "\n    ".join(models)
     world = f"""<?xml version="1.0"?>
