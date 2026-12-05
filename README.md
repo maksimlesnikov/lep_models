@@ -54,11 +54,14 @@ gz sim -r world.sdf
 cd ~
 git clone https://github.com/maksimlesnikov/lep_models.git
 cd lep_models
+export LANG=C.UTF-8 LC_ALL=C.UTF-8
 bash sim/setup.sh
 ```
 
 `setup.sh` создаёт карту ArUco 14 x 14 м, добавляет фронтальную камеру (/front_camera/image_raw, TF front_camera_optical),
 включает навигацию по карте и генерирует случайный мир (`bash sim/setup.sh --seed 42` повторяет мир).
+
+Во всех терминалах перед запуском: `export LANG=C.UTF-8 LC_ALL=C.UTF-8`
 
 Терминал 1:
 

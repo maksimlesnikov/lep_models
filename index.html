@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Обследование ЛЭП</title>
+<style>body{font-family:sans-serif;margin:16px}button{font-size:16px;padding:8px 20px;margin-right:8px}
+#kill{background:#c00;color:#fff}main{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}
+canvas{border:1px solid #999}td,th{border:1px solid #bbb;padding:4px 8px}table{border-collapse:collapse}</style>
+<button id="start">Старт</button><button id="stop">Стоп</button><button id="kill">Kill switch</button><span id="status"></span>
+<main><canvas id="map" width="640" height="640"></canvas>
+<table><thead><tr><th>Опора</th><th>x, м</th><th>y, м</th><th>№</th><th>Цвет</th><th>Состояние</th></tr></thead><tbody id="rows"></tbody></table></main>
+<script>
+const names={black:'чёрный',brown:'коричневый',red:'красный'},fill={black:'#111',brown:'#8b4513',red:'#e00'};
+for(const id of ['start','stop','kill'])document.getElementById(id).onclick=()=>fetch('/'+id,{method:'POST'});
+const c=document.getElementById('map').getContext('2d'),X=x=>40+x*43,Y=y=>600-y*43;
+function draw(s){c.clearRect(0,0,640,640);c.font='12px sans-serif';c.fillStyle='#ccc';
+ for(let i=0;i<14;i++)for(let j=0;j<14;j++)c.fillRect(X(i)-4,Y(j)-4,8,8);
+ c.strokeStyle='#444';c.strokeRect(X(0),Y(13),13*43,13*43);
+ for(const [dx,dy,col,t] of [[1.5,0,'#d00','x'],[0,1.5,'#090','y']]){c.strokeStyle=c.fillStyle=col;c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(dx),Y(dy));c.stroke();c.fillText(t,X(dx)+3,Y(dy)-3)}
+ c.fillStyle='#000';c.fillText('aruco_map (0,0)',X(0),Y(0)+16);
+ c.strokeStyle='#678';for(const w of s.wires){c.beginPath();c.moveTo(X(w.from[0]),Y(w.from[1]));c.lineTo(X(w.to[0]),Y(w.to[1]));c.stroke()}
+ const towers={};for(const r of s.insulators)(towers[r.tower_id]=towers[r.tower_id]||[]).push(r);
+ for(const id in towers){const l=towers[id],x=X(l[0].x),y=Y(l[0].y);c.fillStyle='#06f';c.fillRect(x-6,y-6,12,12);
+  c.fillStyle='#000';c.fillText(`Опора ${id} (${l[0].x}; ${l[0].y})`,x+10,y-8);
+  l.forEach((r,i)=>{c.fillStyle=fill[r.color];c.fillText(`${r.number}: ${r.state}`,x+10,y+6+i*13)})}}
+async function tick(){try{const s=await(await fetch('/state')).json();
+ document.getElementById('start').disabled=s.running;document.getElementById('status').textContent=s.running?'миссия выполняется':'ожидание';draw(s);
+ document.getElementById('rows').innerHTML=s.insulators.map(r=>`<tr><td>${r.tower_id}</td><td>${r.x}</td><td>${r.y}</td><td>${r.number}</td><td style="color:${fill[r.color]}">${names[r.color]}</td><td>${r.state}</td></tr>`).join('')}catch(e){}setTimeout(tick,1000)}
+tick();
+</script>
