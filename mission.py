@@ -150,7 +150,7 @@ class Mission:
         d = max(1.15, min([1.5] + [g - 0.8 for g in gaps]))
         votes = collections.defaultdict(collections.Counter)
         for attempt in range(2):                      # подлёт и уточнение
-            view = xy + n * d
+            view = xy + n * (d + 0.15)              # камера вынесена вперёд
             yaw = vision.yaw_to(n)
             self.fly(view[0], view[1], SAFE_Z, yaw)
             self.fly(view[0], view[1], LOOK_Z, yaw, speed=0.4)

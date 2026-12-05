@@ -29,14 +29,6 @@ def box(name, pose, size, rgb):
             f'<diffuse>{rgb[0]} {rgb[1]} {rgb[2]} 1</diffuse></material></visual>')
 
 
-def plane(name, pose, size, rgb):
-    x, y, z, r, p, w = pose
-    return (f'<visual name="{name}"><pose>{f(x)} {f(y)} {f(z)} {f(r)} {f(p)} {f(w)}</pose>'
-            f'<geometry><plane><normal>1 0 0</normal><size>{f(size[0])} {f(size[1])}</size></plane></geometry>'
-            f'<material><ambient>{rgb[0]} {rgb[1]} {rgb[2]} 1</ambient>'
-            f'<diffuse>{rgb[0]} {rgb[1]} {rgb[2]} 1</diffuse></material></visual>')
-
-
 def beam(name, p1, p2, t=0.025, rgb=GRAY):
     dx, dy, dz = (p2[i] - p1[i] for i in range(3))
     length = math.sqrt(dx * dx + dy * dy + dz * dz)
@@ -98,10 +90,10 @@ def build():
     n = (math.cos(theta), 0.0, math.sin(theta)) 
     face = (hw(0.6), 0.0, 0.6)
     c_gray = tuple(face[i] + 0.013 * n[i] for i in range(3))
-    c_blue = tuple(face[i] + 0.019 * n[i] for i in range(3))
+    c_blue = tuple(face[i] + 0.0188 * n[i] for i in range(3))
     v.append(box("plate_body", (*c_gray, 0, -theta, 0), (0.01, 0.2, 0.2), GRAY))
-    # плоскость видна только спереди, поэтому торцы и обратная сторона остаются серыми
-    v.append(plane("plate_front", (*c_blue, 0, -theta, 0), (0.2, 0.2), BLUE))
+    # тонкий синий слой на лицевой стороне; вокруг и сзади виден серый корпус таблички
+    v.append(box("plate_front", (*c_blue, 0, -theta, 0), (0.002, 0.198, 0.198), BLUE))
     return v
 
 

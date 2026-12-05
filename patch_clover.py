@@ -28,7 +28,7 @@ def set_default(text, name, value):
 def clover_launch(t):
     t = set_default(t, "aruco", "true")
     tf = ('    <node pkg="tf2_ros" type="static_transform_publisher" name="front_camera_frame" '
-          'args="0.1 0 0.02 -1.5707963 0 -1.5707963 base_link front_camera_optical"/>\n</launch>')
+          'args="0.23 0 0.02 -1.5707963 0 -1.5707963 base_link front_camera_optical"/>\n</launch>')
     return t.replace("</launch>", tf)
 
 
@@ -42,7 +42,7 @@ def aruco_launch(t):
 CAMERA = """
   <!-- front camera for tower inspection -->
   <joint name="front_camera_joint" type="fixed">
-    <origin xyz="0.1 0 0.02" rpy="0 0 0"/>
+    <origin xyz="0.23 0 0.02" rpy="0 0 0"/>
     <parent link="base_link"/>
     <child link="front_camera_link"/>
   </joint>
