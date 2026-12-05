@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 
 # геометрия опоры из условия задачи
-PLATE = 0.2
+PLATE = 0.198
 PLATE_Z = 0.6025
 PLATE_OFFSET = 0.239                      # от оси опоры до таблички по горизонтали
 TILT_Z = 0.131                            # вертикальная составляющая нормали таблички
@@ -44,19 +44,37 @@ def tower_from_plate(corners, K, D, R, t):
     """(центр опоры xy, направление лицевой стороны xy) в aruco_map; R, t: камера -> карта."""
     s = PLATE / 2
     obj = np.array([[-s, s, 0], [s, s, 0], [s, -s, 0], [-s, -s, 0]], np.float64)
-    out = cv2.solvePnPGeneric(obj, corners, K, D, flags=cv2.SOLVEPNP_IPPE_SQUARE)
-    solutions = list(zip(out[1], out[2]))
-    # запасной метод: IPPE вырождается, когда табличка видна строго по центру
-    found, rvec, tvec = cv2.solvePnP(obj, corners, K, D, flags=cv2.SOLVEPNP_ITERATIVE)
-    if found:
-        solutions.append((rvec, tvec))
+    corners = np.ascontiguousarray(corners, np.float64).reshape(4, 2)
+    # только SOLVEPNP_ITERATIVE: solvePnPGeneric в OpenCV 4.2 (образ Клевера) падает
+    ok, rvec, tvec = cv2.solvePnP(obj, corners, K, D, flags=cv2.SOLVEPNP_ITERATIVE)
+    if not ok:
+        return None
+    solutions = [(rvec, tvec)]
+    # у маленького квадрата два похожих решения: уточняем из разных начальных поворотов
+    towards = -(R @ tvec.ravel())
+    base = math.atan2(towards[1], towards[0])
+    for turn in (-0.9, -0.45, 0.0, 0.45, 0.9):
+        if not np.isfinite(tvec).all():
+            break
+        n = np.array([math.cos(base + turn), math.sin(base + turn), TILT_Z])
+        n /= np.linalg.norm(n)
+        x = np.array([-n[1], n[0], 0.0]) / math.hypot(n[0], n[1])
+        axes = np.column_stack([x, np.cross(n, x), n])
+        ok, rv, tv = cv2.solvePnP(obj, corners, K, D, cv2.Rodrigues(R.T @ axes)[0], tvec.copy(),
+                                  useExtrinsicGuess=True, flags=cv2.SOLVEPNP_ITERATIVE)
+        if ok:
+            solutions.append((rv, tv))
     best = None
     for rvec, tvec in solutions:
         pos = R @ tvec.ravel() + t
         normal = R @ cv2.Rodrigues(rvec)[0][:, 2]
         if not (np.isfinite(pos).all() and np.isfinite(normal).all()):
             continue
-        score = abs(normal[2] - TILT_Z) + abs(pos[2] - PLATE_Z)
+        projected = cv2.projectPoints(obj, rvec, tvec, K, D)[0].reshape(4, 2)
+        error = float(np.sqrt(((projected - corners) ** 2).sum(1).mean()))
+        if error > 3.0:
+            continue
+        score = abs(normal[2] - TILT_Z) + abs(pos[2] - PLATE_Z) + 0.15 * error
         if best is None or score < best[0]:
             best = (score, pos, normal)
     if best is None:

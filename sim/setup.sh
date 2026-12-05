@@ -1,6 +1,8 @@
 #!/bin/bash
 # Настройка симулятора Клевера под задачу ЛЭП.
 set -e
+# образ Клевера использует локаль latin-1, а в скриптах есть русский текст
+export LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHONIOENCODING=utf-8
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CLOVER="$(rospack find clover)"
 ARUCO="$(rospack find aruco_pose)"

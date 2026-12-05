@@ -28,6 +28,7 @@ def command(name):
     global process
     if name == "start" and not running():
         records.clear()
+        print("run: python3 sim/mission.py", flush=True)
         process = subprocess.Popen([sys.executable, os.path.join(HERE, "mission.py")])
     elif name == "stop":
         stop_pub.publish(Empty())
