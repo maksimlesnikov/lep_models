@@ -83,3 +83,4 @@ rostopic echo /insulators
 
 Тип сообщения /insulators: std_msgs/String с JSON (tower_id, x, y, number, color, state).
 
+Миссия: поиск опор по синей табличке с фронтальной камеры, облёт по порядку вдоль линии, определение цветов изоляторов, возврат в точку (0, 0) и посадка. reference.json нода не читает.
