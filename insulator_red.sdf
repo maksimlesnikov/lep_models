@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="insulator">
+    <static>true</static>
+    <link name="body">
+      <visual name="cap_top"><pose>0 0 -0.005 0 0 0</pose><geometry><cylinder><radius>0.015</radius><length>0.01</length></cylinder></geometry><material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      <visual name="core"><pose>0 0 -0.075 0 0 0</pose><geometry><cylinder><radius>0.02</radius><length>0.13</length></cylinder></geometry><material><ambient>0.85 0.05 0.05 1</ambient><diffuse>0.85 0.05 0.05 1</diffuse></material></visual>
+      <visual name="disc1"><pose>0 0 -0.03 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.015</length></cylinder></geometry><material><ambient>0.85 0.05 0.05 1</ambient><diffuse>0.85 0.05 0.05 1</diffuse></material></visual>
+      <visual name="disc2"><pose>0 0 -0.06 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.015</length></cylinder></geometry><material><ambient>0.85 0.05 0.05 1</ambient><diffuse>0.85 0.05 0.05 1</diffuse></material></visual>
+      <visual name="disc3"><pose>0 0 -0.09 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.015</length></cylinder></geometry><material><ambient>0.85 0.05 0.05 1</ambient><diffuse>0.85 0.05 0.05 1</diffuse></material></visual>
+      <visual name="disc4"><pose>0 0 -0.12 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.015</length></cylinder></geometry><material><ambient>0.85 0.05 0.05 1</ambient><diffuse>0.85 0.05 0.05 1</diffuse></material></visual>
+      <visual name="cap_bottom"><pose>0 0 -0.145 0 0 0</pose><geometry><cylinder><radius>0.015</radius><length>0.01</length></cylinder></geometry><material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+    </link>
+  </model>
+</sdf>

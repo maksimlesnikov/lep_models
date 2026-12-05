@@ -1,0 +1,102 @@
+{
+  "frame": "aruco_map",
+  "seed": 351494,
+  "towers": [
+    {
+      "id": 1,
+      "x": 5.17322,
+      "y": 8.06745,
+      "front_yaw_rad": 1.00428,
+      "front_direction": [
+        0.53669,
+        0.84378
+      ],
+      "insulators": [
+        {
+          "number": 1,
+          "color": "red",
+          "state": "дефект"
+        },
+        {
+          "number": 2,
+          "color": "black",
+          "state": "исправен"
+        },
+        {
+          "number": 3,
+          "color": "brown",
+          "state": "износ"
+        },
+        {
+          "number": 4,
+          "color": "red",
+          "state": "дефект"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "x": 3.95814,
+      "y": 6.15711,
+      "front_yaw_rad": 1.01303,
+      "front_direction": [
+        0.52929,
+        0.84844
+      ],
+      "insulators": [
+        {
+          "number": 1,
+          "color": "red",
+          "state": "дефект"
+        },
+        {
+          "number": 2,
+          "color": "red",
+          "state": "дефект"
+        },
+        {
+          "number": 3,
+          "color": "red",
+          "state": "дефект"
+        },
+        {
+          "number": 4,
+          "color": "black",
+          "state": "исправен"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "x": 2.15207,
+      "y": 3.2049,
+      "front_yaw_rad": 1.02177,
+      "front_direction": [
+        0.52186,
+        0.85303
+      ],
+      "insulators": [
+        {
+          "number": 1,
+          "color": "brown",
+          "state": "износ"
+        },
+        {
+          "number": 2,
+          "color": "brown",
+          "state": "износ"
+        },
+        {
+          "number": 3,
+          "color": "red",
+          "state": "дефект"
+        },
+        {
+          "number": 4,
+          "color": "brown",
+          "state": "износ"
+        }
+      ]
+    }
+  ]
+}
