@@ -133,6 +133,28 @@ class Mission:
             if len(self.confirmed()) == 3:
                 return
 
+    def search_along_line(self):
+        """Вторая попытка: опоры стоят в линию, а таблички смотрят вдоль неё.
+        Смотрим вдоль направления найденных опор с обеих сторон."""
+        visited = []
+        for tower in list(self.confirmed()):
+            xy, n = self.estimate(tower)
+            side = np.array([-n[1], n[0]])
+            for reach in (3.0, -3.0, 6.0, -6.0):
+                for shift in (1.2, -1.2):
+                    p = np.clip(xy + n * reach + side * shift, 0.3, 12.7)
+                    if any(np.linalg.norm(p - q) < 1.0 for q in visited):
+                        continue
+                    visited.append(p)
+                    back = xy - p                      # сначала в сторону известной опоры
+                    base = math.atan2(back[1], back[0])
+                    for turn in (0.0, 0.7, -0.7, math.pi, math.pi - 0.7, math.pi + 0.7):
+                        self.fly(p[0], p[1], SAFE_Z, yaw=base + turn)
+                        rospy.sleep(1.0)
+                        self.observe(4)
+                    if len(self.confirmed()) == 3:
+                        return
+
     def ordered(self):
         """Опоры по порядку вдоль линии, первой идёт ближняя к старту крайняя."""
         towers = self.confirmed()
@@ -187,6 +209,8 @@ class Mission:
             rospy.sleep(3)
             self.fly(0.5, 0.5, SAFE_Z)
             self.search()
+            if len(self.confirmed()) < 3:
+                self.search_along_line()
             line = self.ordered()
             rospy.loginfo("опор для осмотра: %d", len(line))
             for tower in line:
